@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlogHub · Nhóm 6</title>
+    <!-- Font Awesome (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #0b1120;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        #root {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 32px;
+        }
+
+        .app-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .app-header h1 i {
+            -webkit-text-fill-color: initial;
+            color: #2563eb;
+            margin-right: 8px;
+        }
+
+        .tag-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tag-filter span {
+            font-weight: 500;
+            color: #334155;
+            margin-right: 4px;
+        }
+
+        .tag-btn {
+            background: #eef2f6;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tag-btn:hover {
+            background: #d1d9e6;
+        }
+
+        .tag-btn.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        /* cards grid */
+        .post-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e9edf2;
+            transition: 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+            border-color: #b9c7db;
+        }
+
+        .post-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0b1120;
+        }
+
+        .post-card .meta {
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .post-card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0 16px;
+        }
+
+        .post-card .tag-pill {
+            background: #eef2f6;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #1e293b;
+            letter-spacing: 0.3px;
+        }
+
+        .post-card .excerpt {
+            color: #334155;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .post-card .read-more {
+            margin-top: 12px;
+            color: #2563eb;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* detail view */
+        .detail-container {
+            background: white;
+            border-radius: 28px;
+            padding: 32px 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9edf2;
+            margin-bottom: 40px;
+        }
+
+        .detail-container .back-btn {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 6px 0;
+        }
+
+        .detail-container .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        .detail-container h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .detail-container .detail-meta {
+            color: #64748b;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .detail-container .detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .detail-container .detail-tags span {
+            background: #eef2f6;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .detail-body {
+            font-size: 1.05rem;
+            color: #1e293b;
+            line-height: 1.8;
+        }
+
+        .detail-body h1,
+        .detail-body h2,
+        .detail-body h3 {
+            margin: 1.2em 0 0.4em;
+        }
+
+        .detail-body p {
+            margin-bottom: 1em;
+        }
+
+        .detail-body ul,
+        .detail-body ol {
+            padding-left: 1.8rem;
+            margin-bottom: 1em;
+        }
+
+        .detail-body blockquote {
+            border-left: 4px solid #2563eb;
+            padding-left: 20px;
+            margin: 1.2em 0;
+            color: #334155;
+            background: #f1f5f9;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        .detail-body code {
+            background: #eef2f6;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .detail-body pre {
+            background: #0b1120;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 16px;
+            overflow-x: auto;
+        }
+
+        /* comments */
+        .comment-section {
+            margin-top: 40px;
+            border-top: 2px solid #e9edf2;
+            padding-top: 28px;
+        }
+
+        .comment-section h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .comment-item {
+            background: #f8fafc;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .comment-item strong {
+            color: #0b1120;
+            font-weight: 600;
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        .comment-item .comment-time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-left: 8px;
+            font-weight: 400;
+        }
+
+        .comment-item p {
+            margin-top: 4px;
+            color: #1e293b;
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 18px;
+        }
+
+        .comment-form input,
+        .comment-form textarea {
+            border: 1px solid #d1d9e6;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .comment-form input:focus,
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .comment-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .comment-form button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: 0.2s;
+        }
+
+        .comment-form button:hover {
+            background: #1d4ed8;
+            transform: scale(1.02);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 0;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .detail-container {
+                padding: 20px 18px;
+            }
+
+            .detail-container h2 {
+                font-size: 1.6rem;
+            }
+
+            .app-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .tag-filter {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <!-- Import React + ReactDOM + Babel standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useCallback } = React;
+
+        // ---------- FAKE API (mô phỏng) ----------
+        // Trong thực tế, dữ liệu đến từ API backend.
+        const FAKE_POSTS = [
+            {
+                id: 1,
+                title: 'Hành trình khám phá React Hooks',
+                author: 'Nguyễn Văn A',
+                date: '2026-06-28',
+                tags: ['React', 'Hooks', 'Frontend'],
+                excerpt:
+                    'React Hooks đã thay đổi cách chúng ta viết component. Cùng tìm hiểu useState, useEffect và custom hooks.',
+                content: `
+            <h2>Giới thiệu</h2>
+            <p>React Hooks ra đời từ phiên bản 16.8, mang đến một cách tiếp cận mới để quản lý state và side effects trong function components.</p>
+            <h3>useState</h3>
+            <p><code>useState</code> cho phép thêm state vào function component. Ví dụ:</p>
+            <pre><code>const [count, setCount] = useState(0);</code></pre>
+            <h3>useEffect</h3>
+            <p>Dùng để thực hiện side effects (gọi API, đăng ký sự kiện, ...).</p>
+            <blockquote>Hãy nhớ rằng: Hooks chỉ dùng được trong function components.</blockquote>
+          `,
+            },
+            {
+                id: 2,
+                title: 'Thiết kế giao diện với Tailwind CSS',
+                author: 'Trần Thị B',
+                date: '2026-06-25',
+                tags: ['CSS', 'Tailwind', 'UI/UX'],
+                excerpt:
+                    'Tailwind CSS giúp xây dựng giao diện nhanh chóng mà không cần viết CSS custom. Tìm hiểu ưu điểm và cách dùng.',
+                content: `
+            <h2>Tại sao Tailwind?</h2>
+            <p>Tailwind là một utility-first CSS framework. Thay vì viết class riêng, bạn sử dụng các class tiện ích ngay trong HTML.</p>
+            <ul>
+              <li><strong>Nhanh:</strong> không cần đặt tên class phức tạp.</li>
+              <li><strong>Linh hoạt:</strong> dễ dàng tùy chỉnh theme.</li>
+              <li><strong>Responsive:</strong> hỗ trợ sẵn các breakpoint.</li>
+            </ul>
+            <p>Ví dụ: <code>class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"</code></p>
+          `,
+            },
+            {
+                id: 3,
+                title: 'Lập trình hướng đối tượng trong JavaScript',
+                author: 'Lê Văn C',
+                date: '2026-06-20',
+                tags: ['JavaScript', 'OOP', 'ES6'],
+                excerpt:
+                    'ES6 mang đến class và các tính năng OOP rõ ràng hơn. Bài viết này so sánh prototype và class.',
+                content: `
+            <h2>Class vs Prototype</h2>
+            <p>JavaScript là ngôn ngữ dựa trên prototype. Từ ES6, chúng ta có cú pháp <code>class</code> dễ hiểu hơn.</p>
+            <pre><code>class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  speak() {
+    console.log(this.name + ' phát ra âm thanh');
+  }
+}</code></pre>
+            <p>Đây là cách viết hiện đại, giúp code rõ ràng và dễ bảo trì.</p>
+          `,
+            },
+            {
+                id: 4,
+                title: 'Tối ưu hiệu suất React với useMemo và useCallback',
+                author: 'Phạm Thị D',
+                date: '2026-06-15',
+                tags: ['React', 'Performance', 'Hooks'],
+                excerpt:
+                    'useMemo và useCallback giúp tránh render không cần thiết. Khi nào nên dùng chúng?',
+                content: `
+            <h2>Memoization trong React</h2>
+            <p><code>useMemo</code> ghi nhớ giá trị tính toán, <code>useCallback</code> ghi nhớ hàm.</p>
+            <p>Chỉ nên dùng khi thực sự cần thiết vì bản thân chúng cũng tốn chi phí.</p>
+          `,
+            },
+            {
+                id: 5,
+                title: 'Xây dựng RESTful API với Node.js và Express',
+                author: 'Hoàng Văn E',
+                date: '2026-06-10',
+                tags: ['Node.js', 'Express', 'API'],
+                excerpt:
+                    'Hướng dẫn tạo REST API đơn giản với Express, kết nối MongoDB và xử lý lỗi.',
+                content: `
+            <h2>Bắt đầu</h2>
+            <p>Express là framework phổ biến nhất cho Node.js. Chỉ với vài dòng code đã có server.</p>
+            <pre><code>const express = require('express');
+const app = express();
+app.get('/api/posts', (req, res) => {
+  res.json([{ id: 1, title: 'Hello' }]);
+});
+app.listen(3000);</code></pre>
+          `,
+            },
+        ];
+
+        // Hàm lấy bài viết (giả lập API delay)
+        const fetchPosts = () =>
+            new Promise((resolve) => {
+                setTimeout(() => resolve(FAKE_POSTS), 300);
+            });
+
+        const fetchPostById = (id) =>
+            new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    const post = FAKE_POSTS.find((p) => p.id === id);
+                    if (post) resolve(post);
+                    else reject(new Error('Không tìm thấy bài viết'));
+                }, 200);
+            });
+
+        // ---------- Component chính ----------
+        const App = () => {
+            const [posts, setPosts] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [selectedTag, setSelectedTag] = useState(null);
+            const [currentPostId, setCurrentPostId] = useState(null);
+            const [comments, setComments] = useState({}); // { postId: [comment, ...] }
+
+            // Load comments từ localStorage
+            useEffect(() => {
+                const stored = localStorage.getItem('bloghub_comments');
+                if (stored) {
+                    try {
+                        setComments(JSON.parse(stored));
+                    } catch (_) { }
+                }
+            }, []);
+
+            // Lưu comments mỗi khi thay đổi
+            useEffect(() => {
+                localStorage.setItem('bloghub_comments', JSON.stringify(comments));
+            }, [comments]);
+
+            // Load posts
+            useEffect(() => {
+                fetchPosts().then((data) => {
+                    setPosts(data);
+                    setLoading(false);
+                });
+            }, []);
+
+            // Lọc theo tag
+            const filteredPosts = useMemo(() => {
+                if (!selectedTag) return posts;
+                return posts.filter((p) => p.tags.includes(selectedTag));
+            }, [posts, selectedTag]);
+
+            // Lấy tất cả tags
+            const allTags = useMemo(() => {
+                const tagSet = new Set();
+                posts.forEach((p) => p.tags.forEach((t) => tagSet.add(t)));
+                return Array.from(tagSet);
+            }, [posts]);
+
+            // Xử lý comment
+            const addComment = (postId, author, text) => {
+                if (!author.trim() || !text.trim()) return;
+                const newComment = {
+                    id: Date.now(),
+                    author: author.trim(),
+                    text: text.trim(),
+                    time: new Date().toLocaleString('vi-VN'),
+                };
+                setComments((prev) => ({
+                    ...prev,
+                    [postId]: [...(prev[postId] || []), newComment],
+                }));
+            };
+
+            // Hiển thị chi tiết
+            if (currentPostId) {
+                return (
+                    <PostDetail
+                        postId={currentPostId}
+                        onBack={() => setCurrentPostId(null)}
+                        comments={comments[currentPostId] || []}
+                        onAddComment={(author, text) =>
+                            addComment(currentPostId, author, text)
+                        }
+                    />
+                );
+            }
+
+            // Hiển thị danh sách
+            return (
+                <div>
+                    <header className="app-header">
+                        <h1>
+                            <i className="fas fa-pen-fancy" /> BlogHub
+                        </h1>
+                        <div className="tag-filter">
+                            <span>
+                                <i className="fas fa-tags" /> Lọc:
+                            </span>
+                            <button
+                                className={`tag-btn ${!selectedTag ? 'active' : ''}`}
+                                onClick={() => setSelectedTag(null)}
+                            >
+                                Tất cả
+                            </button>
+                            {allTags.map((tag) => (
+                                <button
+                                    key={tag}
+                                    className={`tag-btn ${selectedTag === tag ? 'active' : ''}`}
+                                    onClick={() => setSelectedTag(tag)}
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </div>
+                    </header>
+
+                    {loading ? (
+                        <div className="loading">
+                            <i className="fas fa-spinner fa-pulse" /> Đang tải...
+                        </div>
+                    ) : filteredPosts.length === 0 ? (
+                        <div className="empty-state">
+                            <i className="fas fa-inbox" style={{ fontSize: '2rem' }} />
+                            <p>Không có bài viết nào với tag này.</p>
+                        </div>
+                    ) : (
+                        <div className="post-grid">
+                            {filteredPosts.map((post) => (
+                                <div
+                                    key={post.id}
+                                    className="post-card"
+                                    onClick={() => setCurrentPostId(post.id)}
+                                >
+                                    <h3>{post.title}</h3>
+                                    <div className="meta">
+                                        <span>
+                                            <i className="fas fa-user" /> {post.author}
+                                        </span>
+                                        <span>
+                                            <i className="fas fa-calendar-alt" /> {post.date}
+                                        </span>
+                                    </div>
+                                    <div className="tags">
+                                        {post.tags.map((tag) => (
+                                            <span key={tag} className="tag-pill">
+                                                {tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <p className="excerpt">{post.excerpt}</p>
+                                    <div className="read-more">
+                                        Đọc tiếp <i className="fas fa-arrow-right" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // ---------- Component chi tiết bài viết + bình luận ----------
+        const PostDetail = ({ postId, onBack, comments, onAddComment }) => {
+            const [post, setPost] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [author, setAuthor] = useState('');
+            const [commentText, setCommentText] = useState('');
+
+            useEffect(() => {
+                setLoading(true);
+                fetchPostById(postId)
+                    .then((data) => {
+                        setPost(data);
+                        setLoading(false);
+                    })
+                    .catch(() => setLoading(false));
+            }, [postId]);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAddComment(author, commentText);
+                setAuthor('');
+                setCommentText('');
+            };
+
+            if (loading) {
+                return (
+                    <div className="loading">
+                        <i className="fas fa-spinner fa-pulse" /> Đang tải bài viết...
+                    </div>
+                );
+            }
+
+            if (!post) {
+                return (
+                    <div className="empty-state">
+                        <p>Không tìm thấy bài viết.</p>
+                        <button className="back-btn" onClick={onBack}>
+                            <i className="fas fa-arrow-left" /> Quay lại
+                        </button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="detail-container">
+                    <button className="back-btn" onClick={onBack}>
+                        <i className="fas fa-arrow-left" /> Quay lại danh sách
+                    </button>
+
+                    <h2>{post.title}</h2>
+                    <div className="detail-meta">
+                        <span>
+                            <i className="fas fa-user" /> {post.author}
+                        </span>
+                        <span>
+                            <i className="fas fa-calendar-alt" /> {post.date}
+                        </span>
+                    </div>
+                    <div className="detail-tags">
+                        {post.tags.map((tag) => (
+                            <span key={tag}>{tag}</span>
+                        ))}
+                    </div>
+
+                    <div
+                        className="detail-body"
+                        dangerouslySetInnerHTML={{ __html: post.content }}
+                    />
+
+                    {/* COMMENT SECTION */}
+                    <div className="comment-section">
+                        <h3>
+                            <i className="fas fa-comments" /> Bình luận ({comments.length})
+                        </h3>
+
+                        <div className="comment-list">
+                            {comments.length === 0 ? (
+                                <p style={{ color: '#94a3b8', fontStyle: 'italic' }}>
+                                    Chưa có bình luận nào. Hãy là người đầu tiên!
+                                </p>
+                            ) : (
+                                comments.map((c) => (
+                                    <div key={c.id} className="comment-item">
+                                        <strong>
+                                            {c.author} <span className="comment-time">{c.time}</span>
+                                        </strong>
+                                        <p>{c.text}</p>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        <form className="comment-form" onSubmit={handleSubmit}>
+                            <input
+                                type="text"
+                                placeholder="Tên của bạn..."
+                                value={author}
+                                onChange={(e) => setAuthor(e.target.value)}
+                                required
+                            />
+                            <textarea
+                                placeholder="Nội dung bình luận..."
+                                value={commentText}
+                                onChange={(e) => setCommentText(e.target.value)}
+                                required
+                            />
+                            <button type="submit">
+                                <i className="fas fa-paper-plane" /> Gửi bình luận
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // Render ứng dụng
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
